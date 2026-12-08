@@ -187,6 +187,7 @@ void autonomous() {
  * 重新启用将重启 task，而非从中断处恢复。
  */
 void opcontrol() {
+	ResetClawDownControl();
 	pros::Controller master(pros::E_CONTROLLER_MASTER);
 	TugglePistonControl(false, false, master.get_digital(DIGITAL_DOWN), true);
 	left_motors.setBrakeMode(lemlib::BrakeMode::COAST);
@@ -254,7 +255,7 @@ void opcontrol() {
 		//爪子Intake
 		ClawControl(BtnR1, BtnR2, BtnL1);
 
-		IntakeControl(BtnL2, 0, 0);
+		ClawDownControl(BtnL2, 0, 0);
 		//if(BtnL2) ClawDownOpen();
 		//else ClawDownClose();
 		/*
@@ -270,10 +271,6 @@ void opcontrol() {
 		// 滚转轴（L2，不受宏影响）
 		Claw_Return180_time(BtnL2);
 
-		// 吸球（宏激活时跳过）
-		if (!anyMacro) {
-			IntakeControl(BtnR1, BtnR2, BtnY);
-		}
 */
 		pros::delay(20);
 	}

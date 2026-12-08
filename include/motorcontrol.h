@@ -243,30 +243,11 @@ void Claw_Return180_time(int btn);
 
 
 
-/**
- * @brief   吸球电机控制（前 + 后）
- * @param BtnPressed 按键按下状态
- */
-void IntakeAll(int BtnPressed);
-/**
- * @brief   吸球电机控制（仅前）
- * @param BtnPressed 按键按下状态
- */
-void IntakeFrontOnly(int BtnPressed);
+// 每次进入手动阶段时清除上次的按键和反转状态，并设置 COAST。
+void ResetClawDownControl();
 
-/**
- * @brief   吸球电机控制
- * @param BtnIntakeAll R1 按键按下状态
- * @param BtnIntakeFront R2 按键按下状态
- * @param BtnIntakeReverse Y 按键按下状态
- */
-void IntakeControl(int BtnIntakeAll, int BtnIntakeFront,int BtnIntakeReverse);
-
-/**
- * @brief   吸球电机倒退
- * @param BtnPressed 按键按下状态
- */
-void IntakeReverse(int BtnPressed);
+// 第一项传 L2 原始状态，后两项保留旧调用的占位参数。
+void ClawDownControl(int BtnPressed, int, int);
 
 /**
  * @brief 底盘电机控制（Arcade Drive）

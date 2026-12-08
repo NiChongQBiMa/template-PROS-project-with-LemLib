@@ -1068,56 +1068,41 @@ void Claw_Return180_time(int btn) {
 }
 
 
-void IntakeAll(int BtnPressed){
-	if(BtnPressed){
-		IntakeFront.move(100);
-		IntakeBack.move(100);
-	} else {
-		IntakeFront.move(0);
-		IntakeBack.move(0);
-	}
+namespace {
+enum class ClawDownState { Idle, Forward, Reverse };
+ClawDownState clawDownState = ClawDownState::Idle;
+uint32_t clawDownReverseStart = 0;
 }
 
-void IntakeFrontOnly(int BtnPressed){
-	if(BtnPressed){
-		IntakeFront.move(100);
-		IntakeBack.move(0);
-	} else {
-		IntakeFront.move(0);
-		IntakeBack.move(0);
-	}
+void ResetClawDownControl() {
+	clawDownState = ClawDownState::Idle;
+	ClawDown.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
+	ClawDown.brake();
 }
 
-void IntakeControl(int BtnIntakeAll, int BtnIntakeFront,int BtnIntakeReverse){
-	if(BtnIntakeAll){
-		IntakeF.set_value(false);
-		IntakeFront.move(100);
-		IntakeBack.move(100);
-	} else if(BtnIntakeFront){
-		IntakeFront.move(100);
-		IntakeBack.move(0);
-	} else if(BtnIntakeReverse){
-		IntakeFront.move(-100);
-		IntakeBack.move(-100);
-	}
-	else {
-		IntakeF.set_value(true);
-		IntakeFront.move(0);
-		IntakeBack.move(0);
-	}
-}
+void ClawDownControl(int BtnPressed, int, int) {
+	constexpr uint32_t kReverseTime = 150;  // 松键后辅助打开的反转时间（ms）
+	constexpr int kFullPower = 127;
 
-void IntakeReverse(int BtnPressed){
-	if(BtnPressed){
-		IntakeFront.move(-100);
-		IntakeBack.move(-100);
-	} else {
-		IntakeFront.move(0);
-		IntakeBack.move(0);
+	// 重新按下时立即恢复正转。只有从正转松键才启动一次反转。
+	if (BtnPressed) {
+		clawDownState = ClawDownState::Forward;
+		ClawDown.move(kFullPower);
+		return;
+	}
+
+	const uint32_t now = pros::millis();
+	if (clawDownState == ClawDownState::Forward) {
+		clawDownReverseStart = now;
+		clawDownState = ClawDownState::Reverse;
+		ClawDown.move(-kFullPower);
+	} else if (clawDownState == ClawDownState::Reverse &&
+	           now - clawDownReverseStart >= kReverseTime) {
+		// COAST 下停止输出，让皮筋继续拉开下爪。
+		ClawDown.brake();
+		clawDownState = ClawDownState::Idle;
 	}
 }
-
-
 
 const int kDeadzone = 10; // 摇杆死区阈值
 const float TurnScale = 1.0; // 转向缩放系数（可调节转向灵敏度，默认1.0）

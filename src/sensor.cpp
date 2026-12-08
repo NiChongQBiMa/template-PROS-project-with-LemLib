@@ -29,8 +29,7 @@ pros::Motor    Claw_Right(-21);         // 爪子右旋转电机
 pros::Motor    TugglePick(-14);  // tuggle拨片
 pros::Motor    TugglePick_Right(6);  // tuggle拨片
 
-//Intake
-pros::Motor    IntakeFront(-12);  // 吸球电机前
+pros::Motor    ClawDown(-12);      // 下爪电机
 pros::Motor    IntakeBack(-15);    // 吸球电机后
 
 
