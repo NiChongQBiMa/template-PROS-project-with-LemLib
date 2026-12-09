@@ -146,12 +146,13 @@ void Lift_simple(int joystickValue, bool clawAt45) {
 	float currentAngle = liftRotation.get_angle() / 100.0f;
 	const bool atBottom = (currentAngle >= 346.0f || currentAngle <= 8.0f);
 	const bool liftUpRequested = (joystickValue > 25);
+	const bool canAdsorb = !clawAt45 && atBottom;
 	static bool adsorptionCancelled = false;
 
 	// 上推后保持取消，直到升降离开底部区间；再次降到底时才重新吸附。
-	if (!clawAt45 || !atBottom) adsorptionCancelled = false;
-	if (clawAt45 && atBottom && liftUpRequested) adsorptionCancelled = true;
-	const bool adsorptionActive = clawAt45 && atBottom && !adsorptionCancelled;
+	if (!canAdsorb) adsorptionCancelled = false;
+	else if (liftUpRequested) adsorptionCancelled = true;
+	const bool adsorptionActive = canAdsorb && !adsorptionCancelled;
 
 	// 仅下降时接近底部 ±8°（含 359→0 环绕）：减速防撞底
 	if (joystickValue < 0 && atBottom) {

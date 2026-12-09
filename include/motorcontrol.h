@@ -43,7 +43,7 @@ float Lift_pid(int joystickValue);
  * @brief 升降机构简化控制（直接摇杆映射 + 限位减速）
  * @param joystickValue 摇杆输入 [-127, 127]
  *                      正摇杆 → 上升，负摇杆 → 下降
- * @param clawAt45      true=夹子斜 45°，允许到底后低功率持续下压吸附
+ * @param clawAt45      true=夹子斜 45°，禁用底部自动吸附；false 时允许吸附
  */
 void Lift_simple(int joystickValue, bool clawAt45);
 
