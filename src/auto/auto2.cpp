@@ -1,4 +1,5 @@
 #include "auto.h"
+#include "motorcontrol.h"
 
 
 void auto2(int StopFlag) {
@@ -31,47 +32,65 @@ void auto2(int StopFlag) {
    
 
     // GoForWard(1.0,-10.3,1000,pid);            // 旧版
-    GoForWardCurve(1.0,6.2,1000,3.9f);        // 新版：Power, Target, FullTime, DecelDist
+    GoForWardCurve(1.0,7.4,1000,2.0f);        // 新版：Power, Target, FullTime, DecelDist
 
 
 
-    liftCmd = {38, 325, 500};
+    liftCmd = {50, 325, 500};
     liftGo = true;
     //TurnCurve(1.0, 90.0, 800, 15.0);  
-    turnSettings.angularPID = lemlib::PID(1.33, 0.0, 0.1);
+    turnSettings.angularPID = lemlib::PID(1.7, 0.0, 0.13);
     lemlib::turnTo(90_stDeg, 900_msec, turnParams, turnSettings);
-    GoForWardCurve(1.0,14.3,1000,9.0f); 
+    GoForWardCurve(1.0,13.1,1000,9.0f); 
     left_motors.move(0.2);
 	right_motors.move(0.2);
     LiftUpDegree(-30, 352, 550);
     
-    pros::delay(200);
+    pros::delay(100);
     ClawOpen();
-    LiftUpDegree(40, 345, 250);
-    pros::delay(300);
+    LiftUpDegree(40, 350, 150);
+    pros::delay(100);
     lift1.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
 	lift2.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
 	lift1.brake();
 	lift2.brake();
     ClawOpen();
-    pros::delay(500);
+
     /////
     left_motors.move(0);
 	right_motors.move(0);
 
 
     if(StopFlag == 4){
-        GoForWardCurve(1.0,-11,1100,9.0f); 
-        turnSettings.angularPID = lemlib::PID(1.3, 0.0, 0.086);
-        lemlib::turnTo(0_stDeg, 900_msec, turnParams, turnSettings);
-        GoForWardCurve(1.0,5,1300,2.0f); 
-        turnSettings.angularPID = lemlib::PID(1.43, 0.0, 0.086);
-        lemlib::turnTo(-45_stDeg, 900_msec, turnParams, turnSettings);
-
+        GoForWardCurve(1.0,-22,1100,9.0f); 
+        turnSettings.angularPID = lemlib::PID(2.5, 0.0, 0.1);
+        lemlib::turnTo(120_stDeg, 900_msec, turnParams, turnSettings);
+        GoForWardCurve(0.8,15,1100,9.0f); 
         ClawClose();
-        // 通知后台任务（autoSubsystems/debugTask）退出，避免进入手动阶段后仍在轮询/刷屏
-        autoActive = false;
+        ClawIntake();
+        GoForWardCurve(0.3,20,2000,9.0f);
+        turnSettings.angularPID = lemlib::PID(3.0, 0.0, 0.1); 
+        lemlib::turnTo(130_stDeg, 900_msec, turnParams, turnSettings);
+        //ClawOpen();
+        GoForWardCurve(0.3,14,2000,9.0f); 
+        pros::delay(50);
+        ClawClose();
         pros::delay(100);
+        liftCmd = {100, 340, 500};
+        liftGo = true;   
+        GoForWardCurve(0.8,-21,1100,9.0f); 
+        ClawStopIntake();
+        liftCmd = {100, 325, 1000};
+        liftGo = true;    
+        lemlib::turnTo(75_stDeg, 900_msec, turnParams, turnSettings);
+        GoForWardCurve(0.8,15,1100,9.0f); 
+        left_motors.move(0.2);
+	    right_motors.move(0.2);
+        pros::delay(150);
+        LiftUpDegree(-30, 352, 550);
+        ClawOpen();
+        pros::delay(300);
+        GoForWardCurve(0.8,-7,1100,9.0f); 
         return;
     }
 

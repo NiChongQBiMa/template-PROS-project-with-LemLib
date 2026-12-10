@@ -54,7 +54,7 @@ const char* const kAutonNames[kAutonCount] = {
     "Auto1 近场30分",
     "Auto2 远场30分",
 	"Auto3 近场20分",
-    "Auto4 远场10分推倒",
+    "Auto4 远场20分推",
 	"Auto5 近场10分",
     "Auto6 远场10分",
 	"Auto7 近场AWP",
@@ -223,14 +223,14 @@ void opcontrol() {
 		int BtnDown = master.get_digital(DIGITAL_DOWN);
 		int BtnRight = master.get_digital(DIGITAL_RIGHT);
 
-		if (!ChassisLock(BtnRight)) {
+		if (!ChassisLock(BtnRight)) {//底盘锁
 			drive(dir, turn);
 		}
 
 
 		TugglePistonControl(BtnB, BtnY, BtnDown);  // Down 切换常伸出，否则 A/Y 按住控制
 		PickControl(BtnX);    // X 键按住驱动拨片电机
-/*
+/*		
 		// 半自动宏
 		static bool clawAt90 = false;
 		static bool aWasActive = false;

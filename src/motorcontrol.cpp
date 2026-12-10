@@ -144,7 +144,7 @@ float Lift_pid(int joystickValue) {
 void Lift_simple(int joystickValue, bool clawAt45) {
 	// 读取当前升降角度（PROS Rotation 返回厘度，÷100 转度）
 	float currentAngle = liftRotation.get_angle() / 100.0f;
-	const bool atBottom = (currentAngle >= 346.0f || currentAngle <= 8.0f);
+	const bool atBottom = (currentAngle >= 343.0f || currentAngle <= 8.0f);
 	const bool liftUpRequested = (joystickValue > 25);
 	const bool canAdsorb = !clawAt45 && atBottom;
 	static bool adsorptionCancelled = false;
@@ -166,7 +166,7 @@ void Lift_simple(int joystickValue, bool clawAt45) {
 	static uint32_t  rampStartTime   = 0;       // 缓降开始时间戳
 	static bool      ramping          = false;   // 是否正在缓降
 	constexpr uint32_t kRampMs = 300;            // 缓降时长（毫秒）
-	constexpr int kAdsorptionPower = 8;          // 请求范围 5~10，取中间值 8
+	constexpr int kAdsorptionPower = 16;          // 自动吸附功率：可调区间0-93
 	constexpr int32_t kAdsorptionVoltageMv = -kAdsorptionPower * 128;
 
 	if (adsorptionActive) {
